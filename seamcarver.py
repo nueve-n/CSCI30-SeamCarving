@@ -4,22 +4,45 @@ from picture import Picture
 
 class SeamCarver(Picture):
     ## TO-DO: fill in the methods below
-    def energy(self, i: int, j: int) -> float:
-        '''
-        Return the energy of pixel at column i and row j
 
-        Milestone 1 (pytest -m m1)
-        '''
-        raise NotImplementedError
+    def energy(self, i: int, j: int) -> float:
+        height = self.height()
+        width = self.width()
+
+        if i < 0 or i >= width or j < 0 or j >= height:
+            raise IndexError
+        
+        ibefore = self[(i + width - 1)%width, j]
+        ifinal = self[(i + width + 1)%width, j]
+
+        dx2 = (ibefore[0] - ifinal[0])**2 + (ibefore[1] - ifinal[1])**2 + (ibefore[2] - ifinal[2])**2
+
+        jbefore = self[i, (j + height - 1)%height]
+        jfinal = self[i, (j + height + 1)%height]
+        
+        dy2 = (jbefore[0] - jfinal[0])**2 + (jbefore[1] - jfinal[1])**2 + (jbefore[2] - jfinal[2])**2
+        
+        return float((dx2 + dy2)**0.5)
 
     def find_vertical_seam(self) -> list[int]:
-        '''
-        Return a sequence of indices representing the lowest-energy
-        vertical seam
+        height = self.height()
+        width = self.width()
+        pixel_energy = [[self.energy(i, j) for i in range(width)] for j in range(height)]
 
-        Milestone 2 (pytest -m m2)
-        '''
-        raise NotImplementedError
+        for j in range(1, height):
+            for i in range(width):
+                pixel_energy[j][i] += min(pixel_energy[j - 1][max(0, i - 1) : min(width, i + 2)])
+        
+        current_pixel = pixel_energy[height - 1].index(min(pixel_energy[height-1][:]))
+
+        vertical_seam = [0 for i in range(height)]
+        vertical_seam[height - 1] = current_pixel
+
+        for j in range(height - 2, -1, -1):
+            current_pixel = pixel_energy[j].index(min(pixel_energy[j][max(0, current_pixel - 1):min(width, current_pixel + 2)]), max(0, current_pixel - 1), min(width - 1, current_pixel + 1) + 1)
+            vertical_seam[j] = current_pixel
+
+        return vertical_seam
 
     def find_horizontal_seam(self) -> list[int]:
         '''
@@ -28,7 +51,24 @@ class SeamCarver(Picture):
 
         Milestone 3 (pytest -m m3)
         '''
-        raise NotImplementedError
+        width = self.height()
+        height = self.width()
+        pixel_energy = [[self.energy(j, i) for i in range(width)] for j in range(height)]
+
+        for j in range(1, height):
+            for i in range(width):
+                pixel_energy[j][i] += min(pixel_energy[j - 1][max(0, i - 1) : min(width, i + 2)])
+        
+        current_pixel = pixel_energy[height - 1].index(min(pixel_energy[height-1][:]))
+
+        horizontal_seam = [0 for i in range(height)]
+        horizontal_seam[height - 1] = current_pixel
+
+        for j in range(height - 2, -1, -1):
+            current_pixel = pixel_energy[j].index(min(pixel_energy[j][max(0, current_pixel - 1):min(width, current_pixel + 2)]), max(0, current_pixel - 1), min(width - 1, current_pixel + 1) + 1)
+            horizontal_seam[j] = current_pixel
+
+        return horizontal_seam
 
     def remove_vertical_seam(self, seam: list[int]):
         '''
