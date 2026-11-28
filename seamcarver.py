@@ -76,7 +76,24 @@ class SeamCarver(Picture):
 
         Milestone 4 (pytest -m m4)
         '''
-        raise NotImplementedError
+        width = self.width()
+        height = self.height()
+
+        if width == 1 or len(seam) != height:
+            raise SeamError
+
+        for j in range(height):
+            if seam[j] < 0 or seam[j] >= width:
+                raise SeamError
+            if j > 0 and abs(seam[j] - seam[j - 1]) > 1:
+                raise SeamError
+
+        for j in range(height):
+            for i in range(seam[j], width - 1):
+                self[i, j] = self[i + 1, j]
+            del self[width - 1, j]  # remove the leftover pixel in the old last column
+
+        self._width -= 1
 
     def remove_horizontal_seam(self, seam: list[int]):
         '''
