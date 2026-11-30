@@ -101,7 +101,18 @@ class SeamCarver(Picture):
 
         Milestone 5 (pytest -m m5)
         '''
-        raise NotImplementedError
+        def transpose():
+            w, h = self.width(), self.height()
+            transposed = {(j, i): self[i, j] for i in range(w) for j in range(h)}
+            self.clear()
+            self.update(transposed)
+            self._width, self._height = h, w
+
+        transpose()
+        try:
+            self.remove_vertical_seam(seam)
+        finally:
+            transpose()
 
 class SeamError(Exception):
     pass
