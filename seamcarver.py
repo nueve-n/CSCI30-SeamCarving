@@ -3,9 +3,12 @@
 from picture import Picture
 
 class SeamCarver(Picture):
-    ## TO-DO: fill in the methods below
 
     def _transpose(self):
+        '''Flip the picture across its diagonal, in place.
+        
+        Helper Function for Milestones 3 and 5 (pytest -m m3, pytest -m m5)
+        '''
         w, h = self.width(), self.height()
         transposed = {(j, i): self[i, j] for i in range(w) for j in range(h)}
         self.clear()
@@ -13,6 +16,11 @@ class SeamCarver(Picture):
         self._width, self._height = h, w
         
     def energy(self, i: int, j: int) -> float:
+        '''
+        Return the energy of pixel at column i and row j
+
+        Milestone 1 (pytest -m m1)
+        '''
         height = self.height()
         width = self.width()
 
@@ -32,6 +40,12 @@ class SeamCarver(Picture):
         return float((dx2 + dy2)**0.5)
 
     def find_vertical_seam(self) -> list[int]:
+        '''
+        Return a sequence of indices representing the lowest-energy
+        vertical seam
+
+        Milestone 2 (pytest -m m2)
+        '''
         height = self.height()
         width = self.width()
         pixel_energy = [[self.energy(i, j) for i in range(width)] for j in range(height)]
@@ -42,7 +56,7 @@ class SeamCarver(Picture):
         
         current_pixel = pixel_energy[height - 1].index(min(pixel_energy[height-1][:]))
 
-        vertical_seam = [0 for i in range(height)]
+        vertical_seam = [0] * (height)
         vertical_seam[height - 1] = current_pixel
 
         for j in range(height - 2, -1, -1):
@@ -52,13 +66,17 @@ class SeamCarver(Picture):
         return vertical_seam
 
     def find_horizontal_seam(self) -> list[int]:
+        '''
+        Return a sequence of indices representing the lowest-energy
+        horizontal seam
+
+        Milestone 3 (pytest -m m3)
+        '''
         self._transpose()
-
-        horizontal_seam = self.find_vertical_seam()
-
-        self._transpose()
-
-        return horizontal_seam
+        try:
+            return self.find_vertical_seam()
+        finally:
+            self._transpose()
 
     def remove_vertical_seam(self, seam: list[int]):
         '''
@@ -81,7 +99,7 @@ class SeamCarver(Picture):
         for j in range(height):
             for i in range(seam[j], width - 1):
                 self[i, j] = self[i + 1, j]
-            del self[width - 1, j]  # remove the leftover pixel in the old last column
+            del self[width - 1, j]
 
         self._width -= 1
 
