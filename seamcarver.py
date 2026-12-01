@@ -5,6 +5,13 @@ from picture import Picture
 class SeamCarver(Picture):
     ## TO-DO: fill in the methods below
 
+    def _transpose(self):
+        w, h = self.width(), self.height()
+        transposed = {(j, i): self[i, j] for i in range(w) for j in range(h)}
+        self.clear()
+        self.update(transposed)
+        self._width, self._height = h, w
+        
     def energy(self, i: int, j: int) -> float:
         height = self.height()
         width = self.width()
@@ -101,18 +108,12 @@ class SeamCarver(Picture):
 
         Milestone 5 (pytest -m m5)
         '''
-        def transpose():
-            w, h = self.width(), self.height()
-            transposed = {(j, i): self[i, j] for i in range(w) for j in range(h)}
-            self.clear()
-            self.update(transposed)
-            self._width, self._height = h, w
-
-        transpose()
+        
+        self._transpose()
         try:
             self.remove_vertical_seam(seam)
         finally:
-            transpose()
+            self._transpose()
 
 class SeamError(Exception):
     pass
