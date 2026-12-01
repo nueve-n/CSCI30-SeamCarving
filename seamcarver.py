@@ -52,28 +52,11 @@ class SeamCarver(Picture):
         return vertical_seam
 
     def find_horizontal_seam(self) -> list[int]:
-        '''
-        Return a sequence of indices representing the lowest-energy
-        horizontal seam
+        self._transpose()
 
-        Milestone 3 (pytest -m m3)
-        '''
-        width = self.height()
-        height = self.width()
-        pixel_energy = [[self.energy(j, i) for i in range(width)] for j in range(height)]
+        horizontal_seam = self.find_vertical_seam()
 
-        for j in range(1, height):
-            for i in range(width):
-                pixel_energy[j][i] += min(pixel_energy[j - 1][max(0, i - 1) : min(width, i + 2)])
-        
-        current_pixel = pixel_energy[height - 1].index(min(pixel_energy[height-1][:]))
-
-        horizontal_seam = [0 for i in range(height)]
-        horizontal_seam[height - 1] = current_pixel
-
-        for j in range(height - 2, -1, -1):
-            current_pixel = pixel_energy[j].index(min(pixel_energy[j][max(0, current_pixel - 1):min(width, current_pixel + 2)]), max(0, current_pixel - 1), min(width - 1, current_pixel + 1) + 1)
-            horizontal_seam[j] = current_pixel
+        self._transpose()
 
         return horizontal_seam
 
